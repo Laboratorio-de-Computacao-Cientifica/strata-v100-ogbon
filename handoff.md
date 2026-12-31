@@ -29,7 +29,7 @@ configs' `lib_dirs`).
 | Model | Quantization | Files | Size |
 |---|---|---|---|
 | Qwen4-35B-A3B | Compact (`.strata` v3) + PLE Q4 + MTP + Vision | `models/Qwen4-35B-A3B-*.strata`, `-PLE-Q4.gguf` | 28.1 GB |
-| DeepSeek-V4.1-Flash-1214 | GSQ-RCO IQ1_S (5 shards) + Engram IQ4_NL | `models/DeepSeek-V4.1-Flash-1214-*.gguf` | 96.71 GiB + 103 GiB |
+| DeepSeek-V4.1-Flash-1214 | GSQ-RCO IQ1_S (5 shards) + Engram IQ4_NL + DSpark-3 drafter | `models/DeepSeek-V4.1-Flash-1214-*.gguf`, `models/dspark-*.gguf` | 96.71 GiB + 103 GiB + 7.92 GiB |
 
 Qwen4's `.strata` tier was converted once for the main engine into
 `models/main/compact/` (dense GGUF, Q4S v6 pack, expert profile, MTP runtime,
@@ -40,13 +40,14 @@ vision mmproj) by `scripts/prepare-qwen4.py`.
 - `config/qwen4-compact.json` — Qwen4-35B-A3B Compact, `--kv int8`, `--kv-grow`,
   `--max-context 1048576`, MTP drafter (`--spec 2`), vision off.
 - `config/deepseek-iq1s.json` — DeepSeek-V4.1-Flash-1214 IQ1_S, `--engram`,
-  `--max-context 1048576`, `--dspark off`, `--vision off`.
+  `--max-context 1048576`, DSpark-3 drafter (`--dspark-gguf ... --dspark auto`),
+  `--vision off`, `gpu: [0,1,2]` with `layer_split: "auto"`.
 
 ## Scripts
 
 | Script | Purpose |
 |---|---|
-| `start.sh [qwen4\|deepseek]` | start the API on port 8082, one GPU, wait for `/health` |
+| `start.sh [qwen4\|deepseek]` | start the API on port 8082 on the config's `gpu` list, wait for `/health` |
 | `stop.sh [model]` | stop the server and any orphan engine |
 | `status.sh` | pid, port, GPU, VRAM, RAM |
 | `test-api.sh` | `/health`, `/v1/models`, one chat completion |
@@ -74,8 +75,19 @@ The 1M-context request (898,799 prompt tokens) completed in 261 s.
 > host (load average 5–19) gave 45–56 tok/s decode for the same model and
 > config. Re-measure on an idle node before comparing.
 
-DeepSeek-V4.1-Flash-1214 IQ1_S, single V100, Engram IQ4_NL from host RAM,
-`--dspark off`:
+DeepSeek-V4.1-Flash-1214 IQ1_S, 3 V100s (layer split 0-12 / 13-25 / 26-39 +
+the 3 `mtp.*` blocks on GPU 0), Engram IQ4_NL from host RAM, DSpark-3 drafter
+on:
+
+| Prompt tokens | Prompt tok/s | Decode tok/s |
+|---:|---:|---:|
+| 3,243 | 578.8 | 34.1 |
+| 25,771 | 1,153.7 | 31.8 |
+| 103,013 | 1,370.5 | 32.0 |
+
+Drafter acceptance: 253 of 420 drafts (60.2%). VRAM 32.0 GB of 32 GB per card.
+
+Baseline — same model, `--dspark off`, single GPU:
 
 | Prompt tokens | Prompt tok/s | Decode tok/s | Peak VRAM |
 |---:|---:|---:|---:|
@@ -87,13 +99,13 @@ DeepSeek-V4.1-Flash-1214 IQ1_S, single V100, Engram IQ4_NL from host RAM,
 | 411,959 | 975.9 | 26.8 | 31.2 GB |
 | 823,909 | 765.1 | 24.8 | 31.2 GB |
 
-Decode is flat at ~29 tok/s because the experts that do not fit the card and
-the Engram table are read from host RAM.
+Decode is flat at ~27–34 tok/s because the experts that do not fit the cards
+and the Engram table are read from host RAM. The drafter adds ~15–22% decode at
+4K–32K prompt tokens.
 
 ## Open items
 
 - A full 1,048,576-token prompt was not sent; the largest exercised was 898,799
   tokens on Qwen4 and 823,909 on DeepSeek.
-- The DSpark-3 drafter and the vision projector are off for DeepSeek to keep
-  VRAM for the model.
+- The vision projector is off for DeepSeek; the DSpark-3 drafter is on.
 - No API key is configured; the server is loopback-only.

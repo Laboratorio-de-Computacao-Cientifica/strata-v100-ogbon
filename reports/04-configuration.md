@@ -38,7 +38,8 @@ The server adds `--conversation-cache-mib 70144` and a spill directory from the
 | `--engram` | `...-Engram-IQ4_NL.gguf` | required by the engine |
 | `--max-context 1048576` | | the model's own `context_length` |
 | `--eos 1` | | the model's EOS id |
-| `--dspark off` | | keeps 8.5 GB of VRAM for the model |
+| `--dspark-gguf .../dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf` | | DSpark-3 MoE drafter (7.92 GiB) |
+| `--dspark auto` | | load the drafter, drop it if the experts do not fit |
 | `--vision off` | | no picture projector |
 
 No RoPE flags: the GGUF already declares `rope.scaling.type = yarn`,
@@ -49,6 +50,8 @@ No RoPE flags: the GGUF already declares `rope.scaling.type = yarn`,
 - **Qwen4**: the Compact tier (15.3 GB) plus the PLE table (11.5 GB) and the
   MTP runtime fit in VRAM; the KV cache grows with the request (`--kv-grow`).
   Measured peak at ~900K prompt tokens: 29.7 GB of 32 GB.
-- **DeepSeek**: the dense trunk (~5.8 GiB) and a hot expert pool live in VRAM;
-  the remaining experts and the 103 GiB Engram table are read from host RAM
-  (376 GiB here).
+- **DeepSeek**: the dense trunk (~5.8 GiB), a hot expert pool and the DSpark-3
+  drafter live in VRAM; the remaining experts and the 103 GiB Engram table are
+  read from host RAM (376 GiB here). With `gpu: [0,1,2]` and
+  `layer_split: "auto"` the 40 layers split 0-12 / 13-25 / 26-39 and the 3
+  `mtp.*` blocks sit on GPU 0.

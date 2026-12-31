@@ -1,7 +1,9 @@
 # 05 — Benchmark
 
-All numbers measured on this host: one Tesla V100-PCIE-32GB (GPU 0), driver
-560.35.03, engines built here with CUDA 12.6 for `sm_70`.
+All numbers measured on this host: Tesla V100-PCIE-32GB, driver 560.35.03,
+engines built here with CUDA 12.6 for `sm_70`. Qwen4 ran on GPU 0; DeepSeek ran
+on GPUs 0,1,2 (layer split) with the DSpark-3 drafter, plus a single-GPU
+`--dspark off` baseline for comparison.
 
 ## Qwen4-35B-A3B Compact
 
@@ -35,8 +37,19 @@ error and peaked at 29.7 GB of the card's 32 GB.
 ## DeepSeek-V4.1-Flash-1214 IQ1_S
 
 Configuration: `--engram` (IQ4_NL, 103 GiB, read from host RAM), `--max-context
-1048576`, `--dspark off`, `--vision off`. No drafter, so decode is plain
-autoregressive.
+1048576`, DSpark-3 drafter (`--dspark-gguf ... --dspark auto`), `--vision off`,
+3 GPUs (layer split 0-12 / 13-25 / 26-39, the 3 `mtp.*` blocks on GPU 0).
+
+| Prompt tokens | Prompt tok/s | Decode tok/s |
+|---:|---:|---:|
+| 3,243 | 578.8 | 34.1 |
+| 25,771 | 1,153.7 | 31.8 |
+| 103,013 | 1,370.5 | 32.0 |
+
+Drafter acceptance over the run: 253 of 420 drafts accepted (60.2%). VRAM sits
+at 32.0 GB of 32 GB on all three cards.
+
+Baseline — same model, `--dspark off`, single GPU:
 
 | Prompt tokens | Prompt tok/s | Decode tok/s | Prompt ms | Decode ms | Peak VRAM | Wall |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -63,7 +76,7 @@ higher figure.
 |---|---:|---:|
 | Decode tok/s | 88–111 | 28–30 |
 | Prompt tok/s (steady) | 1,754–3,485 | 1,112–1,155 |
-| Drafter | MTP (on) | none (DSpark off) |
+| Drafter | MTP (on) | DSpark-3 (on, 60% acceptance) |
 | Peak VRAM | 29.7 GB at ~900K | 31.2 GB |
 | Weights in VRAM | 15.3 GB tier + 11.5 GB PLE | 5.8 GiB trunk + hot experts |
 | Weights in RAM | — | ~91 GiB experts + 103 GiB Engram |

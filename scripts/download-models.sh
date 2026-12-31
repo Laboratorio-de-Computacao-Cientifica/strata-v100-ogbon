@@ -17,6 +17,11 @@ DS_FILES=(
   "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00004-of-00005.gguf"
   "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00005-of-00005.gguf"
 )
+# DeepSeek-V4.1-Flash-1214 Engram IQ4_NL (103 GiB, required) + DSpark-3 drafter (7.92 GiB)
+DS_EXTRA=(
+  "DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf"
+  "dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf"
+)
 # Qwen4-35B-A3B Compact (.strata v3) + PLE Q4 table + MTP + Vision
 QW_FILES=(
   "Qwen4-35B-A3B-Compact-v3.strata:Qwen4-35B-A3B-Compact.strata"
@@ -38,7 +43,7 @@ fetch() {  # fetch <url> <dest>
 }
 
 pids=()
-for f in "${DS_FILES[@]}"; do
+for f in "${DS_FILES[@]}" "${DS_EXTRA[@]}"; do
   fetch "$DS/$f" "$MODELS/$f" & pids+=($!)
 done
 for spec in "${QW_FILES[@]}"; do

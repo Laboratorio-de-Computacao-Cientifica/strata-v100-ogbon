@@ -59,7 +59,14 @@ Shard 1 declares `deepseek41.context_length = 1048576` with
 `rope.scaling.type = yarn`, `factor = 16.0`, `original_context_length = 65536`,
 `yarn_beta_fast = 32.0`, `yarn_beta_slow = 1.0`. No extra RoPE flags are passed.
 
+### DSpark-3 drafter (MTP)
+
+`dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf` (8,506,280,032 B, 7.92 GiB) from
+the same HF repo. The model's own 40 blocks carry no `mtp.*` tensors, so the
+drafter is a separate GGUF passed with `--dspark-gguf`; the engine loads its 3
+`mtp.*` blocks as extra layers after the trunk. `--dspark auto` keeps it loaded
+when the routed experts fit the cards and drops it otherwise.
+
 ### Components left off
 
-`--dspark off` and `--vision off`: the DSpark-3 drafter (8.5 GB) and the vision
-projector are not loaded, keeping VRAM for the model.
+`--vision off`: the vision projector is not loaded, keeping VRAM for the model.
