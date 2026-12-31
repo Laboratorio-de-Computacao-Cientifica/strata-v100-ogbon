@@ -20,11 +20,19 @@
     "4096",
     "--kv",
     "int8",
+    "--vision",
     "--spec",
     "2",
     "--max-context",
     "1048576"
   ],
+  "vision": {
+    "exe": "/home/cimatec/william.vianna/strata-deepseek-v100/build-q4lite/strata-vision",
+    "mmproj": "/home/cimatec/william.vianna/strata-deepseek-v100/models/main/compact/vision/mmproj-Qwen4-35B-A3B-Vision.gguf",
+    "model": "/home/cimatec/william.vianna/strata-deepseek-v100/models/main/compact/Compact.gguf",
+    "gpu": true,
+    "max_tokens": 1024
+  },
   "cwd": "/home/cimatec/william.vianna/strata-deepseek-v100/models/main/compact",
   "tokenizer": "/home/cimatec/william.vianna/strata-deepseek-v100/models/main/compact/pack/tokenizer",
   "model_name": "qwen4-35b-a3b-compact",
@@ -44,7 +52,7 @@
   "effort": "high",
   "thinking": "on",
   "ui_thinking_written": "on",
-  "ui_vision_enabled": false,
+  "ui_vision_enabled": true,
   "gpu": [
     0
   ],

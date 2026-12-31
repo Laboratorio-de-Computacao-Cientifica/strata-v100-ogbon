@@ -25,7 +25,7 @@
 | `--prefill auto` | | engine picks the chunk (the config's `4096` is replaced) |
 | `--max-context 1048576` | | 1M tokens |
 | `--mtp .../mtp/rt --spec 2` | | MTP drafter, 2-token verify window |
-| vision | off | keeps VRAM for the model (Qwen4 only) |
+| `--vision` + `vision` section | `strata-vision`, `mmproj-Qwen4-35B-A3B-Vision.gguf` | lazy GPU reader: 0 MiB VRAM idle, ~1.4 GiB while reading a picture, released after 120 s |
 
 The server adds `--conversation-cache-mib 70144` and a spill directory from the
 376 GiB of RAM.

@@ -53,7 +53,8 @@ vision mmproj) by `scripts/prepare-qwen4.py`.
 ## Configuration
 
 - `config/qwen4-compact.json` — Qwen4-35B-A3B Compact, `--kv int8`, `--kv-grow`,
-  `--max-context 1048576`, MTP drafter (`--spec 2`), vision off, `gpu: [0]`.
+  `--max-context 1048576`, MTP drafter (`--spec 2`), vision on (lazy GPU reader
+  `strata-vision`, section `vision`), `gpu: [0]`.
 - `config/deepseek-iq1s.json` — DeepSeek-V4.1-Flash-1214 IQ1_S, `--engram`,
   `--max-context 1048576`, DSpark-3 drafter (`--dspark-gguf ... --dspark auto`),
   vision tower (`--mmproj ... --vision-mode gpu`), `gpu: [0,1,2]` with
@@ -147,6 +148,43 @@ and the Engram table are read from host RAM. The drafter adds ~15–22% decode a
 parâmetros. O decode é limitado pela leitura de experts da RAM, não por flag.
 
 ## Visão: como foi habilitada e verificada
+
+### Qwen4-35B-A3B Compact
+
+O leitor `strata-vision` não existia compilado (só o mmproj). Foi compilado a
+partir de `terminal/tools/vision` (repo `Strata`) para `sm_70` com CUDA:
+
+```sh
+cmake -G Ninja -S Strata/terminal/tools/vision -B build-vision \
+  -DCMAKE_BUILD_TYPE=Release -DGGML_CCACHE=OFF -DSTRATA_VISION_CUDA=ON \
+  -DSTRATA_PORTABLE=OFF -DCMAKE_C_COMPILER=/opt/share/gcc/13.4.0/bin/gcc \
+  -DCMAKE_CXX_COMPILER=/opt/share/gcc/13.4.0/bin/g++ \
+  -DCMAKE_CUDA_HOST_COMPILER=/opt/share/gcc/13.4.0/bin/g++ \
+  -DCMAKE_CUDA_COMPILER=/usr/local/cuda-12.6/bin/nvcc \
+  -DCMAKE_CUDA_ARCHITECTURES=70
+cmake --build build-vision --target strata-vision -j 32
+cp build-vision/bin/strata-vision build-q4lite/
+```
+
+Config (`config/qwen4-compact.json`): `--vision` nos `args`, seção `vision`
+com `exe` = `build-q4lite/strata-vision`, `mmproj` =
+`models/main/compact/vision/mmproj-Qwen4-35B-A3B-Vision.gguf`, `model` =
+`Compact.gguf`, `gpu: true`, `max_tokens: 1024`, e `ui_vision_enabled: true`.
+O servidor aplica elastic por padrão: o encoder inicia na primeira imagem e
+para após 120 s sem imagem.
+
+Evidências:
+
+1. Log: `[strata] images: the image encoder started in 1.22 s, 1358 MiB of
+   VRAM`; `ready: ... images on`
+2. `/health` → `"images": true`
+3. `/v1/models` → `input_modalities: ["text", "image"]`
+4. Teste real: PNG `overview.png` → resposta descrevendo o gráfico
+   ("Ordinary RoPE vs YaRN at long context", 1004 prompt tokens)
+5. VRAM: 19,7 GiB em idle no servidor; 21,1 GiB durante/depois do encode
+   (o cache de experts libera ~1,5 GiB para o encoder)
+
+### DeepSeek-V4.1-Flash-1214
 
 Config: `--mmproj .../mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf --vision-mode gpu`
 (substituiu `--vision off`).

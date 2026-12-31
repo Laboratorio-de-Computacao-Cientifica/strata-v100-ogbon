@@ -16,6 +16,12 @@ ficam em `reports/01-inventory.md` … `reports/06-final-report.md`.
 
 ---
 
+## AGRADECIMENTOS ESPECIAIS
+
+Centro de Supercomputação para Inovação Industrial do SENAI CIMATEC por possibilitar a realização do experimento e fornecer infraestrutura de computação de alto desempenho para treinamento e execução do modelo de linguagem.
+
+---
+
 ## 1. Visão geral
 
 ```mermaid
@@ -373,7 +379,8 @@ stateDiagram-v2
 | `--prefill auto` | | engine escolhe o chunk (o `4096` da config é substituído) |
 | `--max-context 1048576` | | 1M tokens |
 | `--mtp .../mtp/rt --spec 2` | | drafter MTP, janela de verificação de 2 tokens |
-| vision | off | preserva VRAM para o modelo |
+| `--vision` | | liga o leitor de imagens (seção `vision`) |
+| seção `vision` | `strata-vision`, `mmproj-...-Vision.gguf`, `gpu: true` | leitor lazy na GPU 0: 0 MiB em idle, ~1,4 GiB ao ler uma imagem, volta a 0 após 120 s sem imagem |
 
 O servidor adiciona `--conversation-cache-mib 70144` e um diretório de spill a
 partir dos 376 GiB de RAM.
@@ -406,7 +413,7 @@ compilados aqui com CUDA 12.6 para `sm_70`.
 ### Qwen4-35B-A3B Compact — 1 GPU (GPU 0)
 
 Configuração: `--kv int8`, `--kv-grow`, `--prefill auto`, drafter MTP
-(`--spec 2`), vision off, `--max-context 1048576`.
+(`--spec 2`), visão lazy (desligada em idle), `--max-context 1048576`.
 
 | Tokens de prompt | Prompt tok/s | Decode tok/s | Prompt ms | Decode ms | VRAM pico | Wall |
 |---:|---:|---:|---:|---:|---:|---:|
