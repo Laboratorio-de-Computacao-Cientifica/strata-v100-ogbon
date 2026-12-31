@@ -46,9 +46,7 @@
   "ui_thinking_written": "on",
   "ui_vision_enabled": false,
   "gpu": [
-    0,
-    1,
-    2
+    0
   ],
   "layer_split": "auto"
 }

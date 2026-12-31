@@ -9,8 +9,10 @@
     "1048576",
     "--eos",
     "1",
+    "--dspark-gguf",
+    "/home/cimatec/william.vianna/strata-deepseek-v100/models/dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf",
     "--dspark",
-    "off",
+    "auto",
     "--vision",
     "off"
   ],
@@ -27,7 +29,7 @@
   "port": 8082,
   "host": "127.0.0.1",
   "parallel": 1,
-  "drafting": "off",
+  "drafting": "auto",
   "sampling": {
     "temperature": 1.0,
     "top_p": 1.0
