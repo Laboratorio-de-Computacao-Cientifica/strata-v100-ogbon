@@ -1,0 +1,41 @@
+{
+  "exe": "/home/cimatec/william.vianna/strata-deepseek-v100/build-dsv41/strata-dsv41",
+  "args": [
+    "--model",
+    "/home/cimatec/william.vianna/strata-deepseek-v100/models/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00001-of-00005.gguf",
+    "--engram",
+    "/home/cimatec/william.vianna/strata-deepseek-v100/models/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf",
+    "--max-context",
+    "1048576",
+    "--eos",
+    "1",
+    "--dspark",
+    "off",
+    "--vision",
+    "off"
+  ],
+  "cwd": "/home/cimatec/william.vianna/strata-deepseek-v100/models",
+  "tokenizer": "/home/cimatec/william.vianna/strata-deepseek-v100/models",
+  "model_name": "deepseek-v4.1-flash-1214",
+  "arch": "deepseek41",
+  "backend": "cuda",
+  "family": "deepseek41",
+  "log": "/home/cimatec/william.vianna/strata-deepseek-v100/logs/deepseek-engine.log",
+  "lib_dirs": [
+    "/opt/share/gcc/13.4.0/lib64"
+  ],
+  "port": 8082,
+  "host": "127.0.0.1",
+  "parallel": 1,
+  "drafting": "off",
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+  },
+  "gpu": [
+    0,
+    1,
+    2
+  ],
+  "layer_split": "auto"
+}

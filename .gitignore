@@ -1,0 +1,25 @@
+# Models, caches, binaries and logs are not versioned.
+models/
+*.gguf
+*.strata
+*.safetensors
+*.bin
+*.part
+
+# Build trees and toolchains
+build-*/
+tools/
+.venv/
+
+# Runtime state
+run/
+logs/
+conversation-spill/
+*.log
+*.pid
+
+# Credentials and temporary files
+*.key
+.env
+*.tmp
+__pycache__/
