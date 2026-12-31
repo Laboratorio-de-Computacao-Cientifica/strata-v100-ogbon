@@ -215,6 +215,7 @@ Baixado de `ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF`:
 | `...-IQ1_S-00005-of-00005.gguf` | 24.596.993.728 |
 | `...-Engram-IQ4_NL.gguf` | 110.595.290.720 |
 | `dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf` | 8.506.280.032 |
+| `mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` | 518.043.616 |
 
 Todos os shards batem com o tamanho em bytes fixado em
 `terminal/strata_control/dsv41_family.py`.
@@ -233,6 +234,21 @@ tensores `mtp.*`; o drafter é um GGUF separado passado com `--dspark-gguf`. O
 engine carrega seus 3 blocos `mtp.*` como camadas extras depois do trunk.
 `--dspark auto` mantém o drafter carregado quando os experts roteados cabem nas
 GPUs e o descarta caso contrário.
+
+**Visão.** `mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` (518.043.616 B, SHA256
+`56150486…3091d`) é a torre ViT de 32 blocos. Com `--vision-mode gpu` ela roda
+na GPU 0 em FP16 tensor cores e fica em memória host entre imagens (lazy):
+0 MiB de VRAM em idle, 323 MiB quando uma imagem é processada. O engine
+empresta VRAM do tail de experts durante o encode e devolve depois.
+
+```mermaid
+flowchart LR
+    IMG["Imagem (PNG/JPEG)"] --> API["POST /v1/chat/completions<br/>content: image_url"]
+    API --> VIT["Torre ViT 32 blocos<br/>323 MiB, GPU 0"]
+    VIT --> TOK["vision_patch 14<br/>vision_merge 3<br/>até 1024 tokens"]
+    TOK --> TRUNK["Trunk DeepSeek<br/>40 camadas + Engram"]
+    TRUNK --> OUT["Resposta em texto"]
+```
 
 ---
 
@@ -372,7 +388,8 @@ partir dos 376 GiB de RAM.
 | `--eos 1` | | id de EOS do modelo |
 | `--dspark-gguf .../dspark-...-MXFP4.gguf` | | drafter DSpark-3 (7,92 GiB) |
 | `--dspark auto` | | carrega o drafter, descarta se os experts não couberem |
-| `--vision off` | | sem projetor de imagem |
+| `--mmproj .../mmproj-...-Q8_0.gguf` | | torre de visão (518 MB, 323 MiB em VRAM) |
+| `--vision-mode gpu` | | ViT na GPU 0, em memória host entre imagens |
 | `"gpu": [0,1,2]` | | layer split nas 3 GPUs |
 | `"layer_split": "auto"` | | engine escolhe os cortes |
 
@@ -463,8 +480,9 @@ Qwen4 ficou em `"gpu": [0]` porque o uso típico é prompt curto.
 ### DeepSeek-V4.1-Flash-1214 IQ1_S — 3 GPUs + DSpark
 
 Configuração: `--engram` (IQ4_NL, 103 GiB, lido da RAM), `--max-context
-1048576`, drafter DSpark-3 (`--dspark-gguf ... --dspark auto`), `--vision off`,
-3 GPUs (layer split 0-12 / 13-25 / 26-39, os 3 blocos `mtp.*` na GPU 0).
+1048576`, drafter DSpark-3 (`--dspark-gguf ... --dspark auto`), torre de visão
+(`--mmproj ... --vision-mode gpu`), 3 GPUs (layer split 0-12 / 13-25 / 26-39,
+os 3 blocos `mtp.*` na GPU 0).
 
 | Tokens de prompt | Prompt tok/s | Decode tok/s |
 |---:|---:|---:|
@@ -582,6 +600,10 @@ strata-deepseek-v100/
   enviado.
 - **VRAM no limite**: o DeepSeek ocupa 32,0 GB de 32 GB em cada card. Qualquer
   outro processo nas GPUs empurra experts para a RAM e derruba o decode.
+- **Visão é lazy**: a torre ViT fica em memória host entre imagens (0 MiB em
+  idle). Durante o encode de uma imagem ela empresta 323 MiB do tail de experts
+  da GPU 0 e devolve depois; o primeiro encode paga o custo de trazer a torre
+  para a VRAM.
 - **DSpark `auto`**: o engine descarta o drafter se os experts roteados não
   couberem nas GPUs. Com 3 GPUs eles cabem, então o drafter fica carregado; em
   1 GPU o `auto` evita o pior caso.

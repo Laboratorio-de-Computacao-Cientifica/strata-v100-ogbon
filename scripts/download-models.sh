@@ -21,6 +21,7 @@ DS_FILES=(
 DS_EXTRA=(
   "DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf"
   "dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf"
+  "mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf"
 )
 # Qwen4-35B-A3B Compact (.strata v3) + PLE Q4 table + MTP + Vision
 QW_FILES=(

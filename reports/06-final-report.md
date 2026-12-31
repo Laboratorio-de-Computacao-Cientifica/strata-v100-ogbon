@@ -80,6 +80,7 @@ baseline (27.9 → 34.1 tok/s at 4K).
 - Only `sm_70` machine code is in these binaries.
 - The 1M context is configured and exercised to ~900K prompt tokens; a full
   1,048,576-token prompt was not sent.
-- DeepSeek runs with the DSpark-3 drafter (`--dspark auto`) and `--vision off`;
-  the vision projector is not used.
+- DeepSeek runs with the DSpark-3 drafter (`--dspark auto`) and the vision
+  tower (`--mmproj ... --vision-mode gpu`); the tower is lazy (0 MiB idle,
+  323 MiB during an image encode).
 - No API key is set; the server is bound to loopback.

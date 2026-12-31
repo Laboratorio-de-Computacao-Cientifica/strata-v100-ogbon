@@ -13,8 +13,10 @@
     "/home/cimatec/william.vianna/strata-deepseek-v100/models/dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf",
     "--dspark",
     "auto",
-    "--vision",
-    "off"
+    "--mmproj",
+    "/home/cimatec/william.vianna/strata-deepseek-v100/models/mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf",
+    "--vision-mode",
+    "gpu"
   ],
   "cwd": "/home/cimatec/william.vianna/strata-deepseek-v100/models",
   "tokenizer": "/home/cimatec/william.vianna/strata-deepseek-v100/models",

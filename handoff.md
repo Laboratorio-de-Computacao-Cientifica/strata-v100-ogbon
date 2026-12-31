@@ -41,7 +41,8 @@ vision mmproj) by `scripts/prepare-qwen4.py`.
   `--max-context 1048576`, MTP drafter (`--spec 2`), vision off.
 - `config/deepseek-iq1s.json` — DeepSeek-V4.1-Flash-1214 IQ1_S, `--engram`,
   `--max-context 1048576`, DSpark-3 drafter (`--dspark-gguf ... --dspark auto`),
-  `--vision off`, `gpu: [0,1,2]` with `layer_split: "auto"`.
+  vision tower (`--mmproj ... --vision-mode gpu`), `gpu: [0,1,2]` with
+  `layer_split: "auto"`.
 
 ## Scripts
 
@@ -107,5 +108,6 @@ and the Engram table are read from host RAM. The drafter adds ~15–22% decode a
 
 - A full 1,048,576-token prompt was not sent; the largest exercised was 898,799
   tokens on Qwen4 and 823,909 on DeepSeek.
-- The vision projector is off for DeepSeek; the DSpark-3 drafter is on.
+- The DSpark-3 drafter and the vision tower are on for DeepSeek; the tower is
+  lazy (0 MiB idle, 323 MiB during an image encode).
 - No API key is configured; the server is loopback-only.

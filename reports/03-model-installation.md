@@ -67,6 +67,11 @@ drafter is a separate GGUF passed with `--dspark-gguf`; the engine loads its 3
 `mtp.*` blocks as extra layers after the trunk. `--dspark auto` keeps it loaded
 when the routed experts fit the cards and drops it otherwise.
 
-### Components left off
+### Vision tower
 
-`--vision off`: the vision projector is not loaded, keeping VRAM for the model.
+`mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` (518,043,616 B, SHA256
+`56150486a6f469ffc780d11fe75a2f6b506e632889c1b46176823ba7bcf3091d`) from the same
+HF repo. 32 ViT blocks, 323 MiB, FP16 tensor cores on GPU 0. Lazy: it sits in
+host memory between pictures and borrows 323 MiB of the GPU 0 expert tail during
+the encode, returning it afterwards. `--vision-mode gpu` selects the GPU path;
+`--vision-mode cpu` keeps it off the card entirely.

@@ -25,7 +25,7 @@
 | `--prefill auto` | | engine picks the chunk (the config's `4096` is replaced) |
 | `--max-context 1048576` | | 1M tokens |
 | `--mtp .../mtp/rt --spec 2` | | MTP drafter, 2-token verify window |
-| vision | off | keeps VRAM for the model |
+| vision | off | keeps VRAM for the model (Qwen4 only) |
 
 The server adds `--conversation-cache-mib 70144` and a spill directory from the
 376 GiB of RAM.
@@ -40,7 +40,8 @@ The server adds `--conversation-cache-mib 70144` and a spill directory from the
 | `--eos 1` | | the model's EOS id |
 | `--dspark-gguf .../dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf` | | DSpark-3 MoE drafter (7.92 GiB) |
 | `--dspark auto` | | load the drafter, drop it if the experts do not fit |
-| `--vision off` | | no picture projector |
+| `--mmproj .../mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` | | vision tower (518 MB, 323 MiB) |
+| `--vision-mode gpu` | | ViT on GPU 0, host memory between pictures |
 
 No RoPE flags: the GGUF already declares `rope.scaling.type = yarn`,
 `factor = 16.0`, `original_context_length = 65536`.
